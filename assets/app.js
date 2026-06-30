@@ -355,3 +355,5 @@ function setupDragAndDrop() {
 document.addEventListener('DOMContentLoaded', () => {
   setupDragAndDrop();
 });
+
+// Log cleanup for production build
