@@ -268,3 +268,5 @@ app.run()
 // Added safety checks for selectFiles
 
 // Handle empty list results safely
+
+// Fixed weak memory delegate references
