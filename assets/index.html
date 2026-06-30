@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlexConvert — Offline Media Toolkit</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-icon">⚡</div>
+        <div class="logo-text">
+          <h1>FlexConvert</h1>
+          <span>Offline Toolkit</span>
+        </div>
+      </div>
+      
+      <nav class="nav-menu">
+        <button class="nav-item active" id="nav-btn-image" onclick="switchTab('image')">
+          <span class="nav-icon">🖼️</span>
+          <span class="nav-label">Image Converter</span>
+        </button>
+        <button class="nav-item" id="nav-btn-audio" onclick="switchTab('audio')">
+          <span class="nav-icon">🎵</span>
+          <span class="nav-label">Audio & Video</span>
+        </button>
+        <button class="nav-item" id="nav-btn-downloader" onclick="switchTab('downloader')">
+          <span class="nav-icon">📥</span>
+          <span class="nav-label">Media Downloader</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-action secondary" id="btn-open-downloads" onclick="openDownloadsFolder()">
+          <span>📂 Open Downloads</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Panels -->
+    <main class="content-area">
+      <!-- 1. IMAGE PANEL -->
+      <section class="tab-panel active" id="panel-image">
+        <div class="panel-header">
+          <h2>Image Converter</h2>
+          <p>Convert and assemble image files locally with zero server uploads.</p>
+        </div>
+
+        <div class="converter-box">
+          <!-- Drag & Drop Zone -->
+          <div class="drop-zone" id="image-drop-zone" onclick="selectFiles('image')">
+            <div class="drop-zone-content">
+              <span class="drop-icon">📤</span>
+              <h3>Drag & drop images here</h3>
+              <p>or click to browse your files (supports JPEG, PNG, WebP, TIFF)</p>
+            </div>
+          </div>
+
+          <!-- File List -->
+          <div class="file-list-container hidden" id="image-file-list-container">
+            <h4>Selected Files (<span id="image-file-count">0</span>)</h4>
+            <ul class="file-list" id="image-file-list"></ul>
+          </div>
+
+          <!-- Conversion Controls -->
+          <div class="controls-row">
+            <div class="control-group">
+              <label for="image-target-format">Convert to:</label>
+              <select id="image-target-format" class="custom-select">
+                <option value="pdf">PDF Document (Merge all)</option>
+                <option value="png">PNG Image</option>
+                <option value="jpg">JPEG Image</option>
+              </select>
+            </div>
+            <button class="btn-action primary disabled" id="btn-convert-image" onclick="startImageConversion()" disabled>
+              <span>Convert Images</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. AUDIO & VIDEO PANEL -->
+      <section class="tab-panel" id="panel-audio">
+        <div class="panel-header">
+          <h2>Audio & Video Transcoder</h2>
+          <p>Extract audio or transcode media streams offline.</p>
