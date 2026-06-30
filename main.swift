@@ -188,3 +188,22 @@ class FlexConvertApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
                 let result = Converter.convertImagesToPDF(imagePaths: files, destinationPath: destination)
                 DispatchQueue.main.async {
                     let js = "onConversionComplete('\(result.message)', \(result.success));"
+                    self.webView.evaluateJavaScript(js, completionHandler: nil)
+                }
+            } else {
+                // Convert individual image formats
+                var count = 0
+                var successCount = 0
+                var lastMessage = ""
+                
+                for path in files {
+                    let fileURL = URL(fileURLWithPath: path)
+                    let baseName = fileURL.deletingPathExtension().lastPathComponent
+                    let destination = "\(downloadsDir)/\(baseName)_converted.\(format)"
+                    
+                    let result = Converter.transcodeImage(sourcePath: path, destinationPath: destination, targetFormat: format)
+                    count += 1
+                    if result.success {
+                        successCount += 1
+                        lastMessage = result.message
+                    } else {
