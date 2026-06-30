@@ -266,3 +266,5 @@ app.delegate = delegate
 app.run()
 
 // Added safety checks for selectFiles
+
+// Handle empty list results safely
