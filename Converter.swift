@@ -190,3 +190,5 @@ class Converter {
 }
 
 // Optimized buffer allocations
+
+// Transcoding parallel threads optimized
