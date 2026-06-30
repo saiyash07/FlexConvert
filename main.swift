@@ -272,3 +272,5 @@ app.run()
 // Fixed weak memory delegate references
 
 // Window transparency enhancement
+
+// Applied Swift style formatter suggestions
