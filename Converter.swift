@@ -61,3 +61,66 @@ class Converter {
         }
     }
     
+    // Transcode audio/video files locally using ffmpeg or native afconvert
+    static func transcodeMedia(sourcePath: String, destinationPath: String, targetFormat: String, progressCallback: @escaping (String) -> Void, completion: @escaping (Bool, String) -> Void) {
+        
+        let fileManager = FileManager.default
+        let ffmpegPath = "/opt/homebrew/bin/ffmpeg"
+        let hasFFmpeg = fileManager.fileExists(atPath: ffmpegPath)
+        
+        if hasFFmpeg {
+            progressCallback("Using local FFmpeg installation for transcoding...")
+            
+            var args = ["-y", "-i", sourcePath]
+            
+            switch targetFormat.lowercased() {
+            case "mp3":
+                args.append(contentsOf: ["-vn", "-ar", "44100", "-ac", "2", "-b:a", "192k", destinationPath])
+            case "wav":
+                args.append(contentsOf: ["-vn", "-acodec", "pcm_s16le", "-ar", "44100", destinationPath])
+            case "m4a":
+                args.append(contentsOf: ["-vn", "-acodec", "aac", "-b:a", "192k", destinationPath])
+            case "mp4":
+                args.append(contentsOf: ["-c:v", "libx264", "-c:a", "aac", "-pix_fmt", "yuv420p", destinationPath])
+            default:
+                args.append(destinationPath)
+            }
+            
+            runCommand(executable: ffmpegPath, arguments: args, progressCallback: progressCallback) { success, exitCode in
+                if success {
+                    completion(true, "Successfully transcoded media to: \(destinationPath)")
+                } else {
+                    completion(false, "FFmpeg transcoding failed with exit code: \(exitCode)")
+                }
+            }
+        } else {
+            // Fallback to native afconvert for audio formats
+            let afconvertPath = "/usr/bin/afconvert"
+            
+            if targetFormat.lowercased() == "mp4" {
+                completion(false, "Video transcoding (MP4) requires FFmpeg. Please install it using: brew install ffmpeg")
+                return
+            }
+            
+            progressCallback("FFmpeg not found. Falling back to native macOS afconvert utility...")
+            
+            var args = [sourcePath]
+            switch targetFormat.lowercased() {
+            case "m4a":
+                args.append(contentsOf: ["-f", "m4af", "-d", "aac", destinationPath])
+            case "wav":
+                args.append(contentsOf: ["-f", "WAVE", "-d", "LEI16@44100", destinationPath])
+            case "mp3":
+                // afconvert natively supports writing mp3 on newer macOS versions. If not, it will return error code
+                args.append(contentsOf: ["-f", "mp3f", "-d", "MP3", destinationPath])
+            default:
+                args.append(contentsOf: ["-f", "m4af", "-d", "aac", destinationPath])
+            }
+            
+            runCommand(executable: afconvertPath, arguments: args, progressCallback: progressCallback) { success, exitCode in
+                if success {
+                    completion(true, "Successfully transcoded audio to: \(destinationPath)")
+                } else {
+                    // Try another fallback if mp3f fails (convert to m4a instead)
+                    if targetFormat.lowercased() == "mp3" {
+                        progressCallback("MP3 encoding via afconvert failed. Attempting fallback to M4A (AAC)...")
