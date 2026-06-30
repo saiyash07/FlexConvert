@@ -175,3 +175,62 @@ function startImageConversion() {
   const targetFormat = document.getElementById('image-target-format').value;
   
   const filesPaths = imageFiles.map(f => f.path);
+  
+  logToConsole(`Starting image conversion to ${targetFormat.toUpperCase()}...`, 'progress');
+  updateStatus('Converting...', true);
+  
+  if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.convertImages) {
+    window.webkit.messageHandlers.convertImages.postMessage({
+      files: filesPaths,
+      format: targetFormat
+    });
+  } else {
+    setTimeout(() => {
+      logToConsole(`Mock: Successfully converted ${filesPaths.length} files to output.${targetFormat}!`, 'success');
+      updateStatus('Idle', false);
+    }, 1500);
+  }
+}
+
+function startAudioConversion() {
+  if (!selectedAudioFile) return;
+  const targetFormat = document.getElementById('audio-target-format').value;
+  
+  logToConsole(`Starting transcode for ${selectedAudioFile.name} -> ${targetFormat.toUpperCase()}...`, 'progress');
+  updateStatus('Transcoding...', true);
+  
+  if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.convertAudio) {
+    window.webkit.messageHandlers.convertAudio.postMessage({
+      filePath: selectedAudioFile.path,
+      format: targetFormat
+    });
+  } else {
+    setTimeout(() => {
+      logToConsole(`Mock: Successfully transcoded file to audio.${targetFormat}!`, 'success');
+      updateStatus('Idle', false);
+    }, 2000);
+  }
+}
+
+// Downloader Specific logic
+function setDownloadType(type) {
+  downloadType = type;
+  document.getElementById('opt-dl-video').classList.remove('active');
+  document.getElementById('opt-dl-audio').classList.remove('active');
+  
+  if (type === 'video') {
+    document.getElementById('opt-dl-video').classList.add('active');
+  } else {
+    document.getElementById('opt-dl-audio').classList.add('active');
+  }
+  logToConsole(`Selected download format: ${type.toUpperCase()}`);
+}
+
+function validateDownloaderUrl() {
+  const urlVal = document.getElementById('downloader-url').value.trim();
+  const dlBtn = document.getElementById('btn-download-media');
+  
+  const isYoutube = urlVal.includes('youtube.com') || urlVal.includes('youtu.be');
+  const isInstagram = urlVal.includes('instagram.com');
+  
+  if (urlVal && (isYoutube || isInstagram)) {
