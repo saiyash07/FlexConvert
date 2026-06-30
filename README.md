@@ -74,3 +74,6 @@ To build and compile FlexConvert locally on macOS:
 ## 📄 License
 
 This project is licensed under the terms of the [MIT License](file:///Users/saiyashpoojari/Desktop/FlexConvert/LICENSE). Feel free to use, distribute, and modify as per the license conditions.
+
+
+<!-- Added tech stack diagram -->
