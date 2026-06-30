@@ -116,3 +116,62 @@ function renderImageList() {
   container.classList.remove('hidden');
   convertBtn.classList.remove('disabled');
   convertBtn.disabled = false;
+  countEl.textContent = imageFiles.length;
+  
+  imageFiles.forEach((file, index) => {
+    const li = document.createElement('li');
+    li.className = 'file-item';
+    
+    li.innerHTML = `
+      <span class="file-item-name">${file.name}</span>
+      <div>
+        <span class="file-item-size">${file.size}</span>
+        <button class="btn-remove-small" onclick="removeImage(${index})">✕</button>
+      </div>
+    `;
+    listEl.appendChild(li);
+  });
+  
+  logToConsole(`Added ${imageFiles.length} images to converter list.`);
+}
+
+function removeImage(index) {
+  imageFiles.splice(index, 1);
+  renderImageList();
+}
+
+// Audio details rendering
+function renderAudioFile() {
+  const detailsEl = document.getElementById('audio-file-details');
+  const nameEl = document.getElementById('audio-file-name');
+  const sizeEl = document.getElementById('audio-file-size');
+  const convertBtn = document.getElementById('btn-convert-audio');
+  
+  if (!selectedAudioFile) {
+    detailsEl.classList.add('hidden');
+    convertBtn.classList.add('disabled');
+    convertBtn.disabled = true;
+    return;
+  }
+  
+  detailsEl.classList.remove('hidden');
+  convertBtn.classList.remove('disabled');
+  convertBtn.disabled = false;
+  
+  nameEl.textContent = selectedAudioFile.name;
+  sizeEl.textContent = selectedAudioFile.size;
+  
+  logToConsole(`Selected audio/video file: ${selectedAudioFile.name}`);
+}
+
+function clearAudioFile() {
+  selectedAudioFile = null;
+  renderAudioFile();
+}
+
+// Actions
+function startImageConversion() {
+  if (imageFiles.length === 0) return;
+  const targetFormat = document.getElementById('image-target-format').value;
+  
+  const filesPaths = imageFiles.map(f => f.path);
