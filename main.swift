@@ -169,3 +169,22 @@ class FlexConvertApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
             if let data = try? JSONSerialization.data(withJSONObject: selectedFiles, options: []),
                let jsonString = String(data: data, encoding: .utf8) {
                 let js = "onFilesSelected('\(type)', \(jsonString));"
+                self.webView.evaluateJavaScript(js, completionHandler: nil)
+            }
+        }
+    }
+    
+    // Actions - Convert JPEGs / PNGs
+    private func handleConvertImages(files: [String], format: String) {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self = self else { return }
+            
+            let downloadsDir = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first?.path ?? "/Users/saiyashpoojari/Downloads"
+            
+            if format.lowercased() == "pdf" {
+                let timestamp = Int(Date().timeIntervalSince1970)
+                let destination = "\(downloadsDir)/FlexConvert_Combined_\(timestamp).pdf"
+                
+                let result = Converter.convertImagesToPDF(imagePaths: files, destinationPath: destination)
+                DispatchQueue.main.async {
+                    let js = "onConversionComplete('\(result.message)', \(result.success));"
