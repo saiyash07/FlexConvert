@@ -131,3 +131,22 @@ class FlexConvertApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
         let openPanel = NSOpenPanel()
         openPanel.canChooseDirectories = false
         openPanel.canChooseFiles = true
+        
+        if type == "image" {
+            openPanel.allowsMultipleSelection = true
+            openPanel.allowedFileTypes = ["jpg", "jpeg", "png", "webp", "tiff"]
+            openPanel.title = "Select Images to Convert"
+        } else {
+            openPanel.allowsMultipleSelection = false
+            openPanel.allowedFileTypes = ["mp4", "mov", "webm", "mp3", "wav", "m4a"]
+            openPanel.title = "Select Media File to Transcode"
+        }
+        
+        openPanel.begin { [weak self] response in
+            guard response == .OK, let self = self else { return }
+            
+            var selectedFiles: [[String: String]] = []
+            
+            for url in openPanel.urls {
+                let name = url.lastPathComponent
+                let path = url.path
