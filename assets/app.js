@@ -57,3 +57,62 @@ function switchTab(tabId) {
 // Open Downloads folder
 function openDownloadsFolder() {
   if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.openDownloads) {
+    window.webkit.messageHandlers.openDownloads.postMessage({});
+  } else {
+    logToConsole("Downloads folder command sent to native environment.");
+  }
+}
+
+// File Picker triggers
+function selectFiles(type) {
+  if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.selectFiles) {
+    window.webkit.messageHandlers.selectFiles.postMessage({ type: type });
+  } else {
+    // Mock for browser testing
+    logToConsole(`Triggered native file selector for: ${type}`);
+    if (type === 'image') {
+      onFilesSelected('image', [
+        { name: "photo1.jpg", path: "/Users/mock/Downloads/photo1.jpg", size: "1.2 MB" },
+        { name: "photo2.jpg", path: "/Users/mock/Downloads/photo2.jpg", size: "2.4 MB" }
+      ]);
+    } else {
+      onFilesSelected('audio', [
+        { name: "recording.mp4", path: "/Users/mock/Downloads/recording.mp4", size: "18.5 MB" }
+      ]);
+    }
+  }
+}
+
+// Native code triggers this when files are chosen or dropped
+function onFilesSelected(type, filesList) {
+  if (type === 'image') {
+    imageFiles = [...imageFiles, ...filesList];
+    renderImageList();
+  } else if (type === 'audio') {
+    if (filesList && filesList.length > 0) {
+      selectedAudioFile = filesList[0];
+      renderAudioFile();
+    }
+  }
+}
+
+// Image list rendering
+function renderImageList() {
+  const container = document.getElementById('image-file-list-container');
+  const countEl = document.getElementById('image-file-count');
+  const listEl = document.getElementById('image-file-list');
+  const convertBtn = document.getElementById('btn-convert-image');
+  
+  listEl.innerHTML = '';
+  
+  if (imageFiles.length === 0) {
+    container.classList.add('hidden');
+    convertBtn.classList.add('disabled');
+    convertBtn.disabled = true;
+    countEl.textContent = '0';
+    return;
+  }
+  
+  container.classList.remove('hidden');
+  convertBtn.classList.remove('disabled');
+  convertBtn.disabled = false;
