@@ -234,3 +234,62 @@ function validateDownloaderUrl() {
   const isInstagram = urlVal.includes('instagram.com');
   
   if (urlVal && (isYoutube || isInstagram)) {
+    dlBtn.classList.remove('disabled');
+    dlBtn.disabled = false;
+  } else {
+    dlBtn.classList.add('disabled');
+    dlBtn.disabled = true;
+  }
+}
+
+function startDownload() {
+  const urlVal = document.getElementById('downloader-url').value.trim();
+  if (!urlVal) return;
+  
+  logToConsole(`Initiating download for link: ${urlVal}`, 'progress');
+  updateStatus('Downloading...', true);
+  
+  if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.downloadMedia) {
+    window.webkit.messageHandlers.downloadMedia.postMessage({
+      url: urlVal,
+      type: downloadType
+    });
+  } else {
+    // Mock simulation
+    let progress = 0;
+    const interval = setInterval(() => {
+      progress += 20;
+      logToConsole(`Mock Download: ${progress}% completed (2.5 MB/s)`);
+      if (progress >= 100) {
+        clearInterval(interval);
+        logToConsole("Mock: Media downloaded and saved to Downloads folder!", "success");
+        updateStatus('Idle', false);
+      }
+    }, 600);
+  }
+}
+
+// Callback functions executed by Swift Native backend
+function onConversionComplete(message, success = true) {
+  if (success) {
+    logToConsole(message, 'success');
+  } else {
+    logToConsole(message, 'error');
+  }
+  updateStatus('Idle', false);
+  
+  // Clear file states on success to refresh UI
+  if (success) {
+    if (activeTab === 'image') {
+      imageFiles = [];
+      renderImageList();
+    } else if (activeTab === 'audio') {
+      selectedAudioFile = null;
+      renderAudioFile();
+    }
+  }
+}
+
+function onDownloadProgress(message) {
+  logToConsole(message, 'progress');
+}
