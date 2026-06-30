@@ -124,3 +124,67 @@ class Converter {
                     // Try another fallback if mp3f fails (convert to m4a instead)
                     if targetFormat.lowercased() == "mp3" {
                         progressCallback("MP3 encoding via afconvert failed. Attempting fallback to M4A (AAC)...")
+                        let fallbackM4APath = destinationPath.replacingOccurrences(of: ".mp3", with: ".m4a")
+                        let fallbackArgs = [sourcePath, "-f", "m4af", "-d", "aac", fallbackM4APath]
+                        runCommand(executable: afconvertPath, arguments: fallbackArgs, progressCallback: progressCallback) { fbSuccess, fbExitCode in
+                            if fbSuccess {
+                                completion(true, "Converted to AAC audio (M4A fallback) at: \(fallbackM4APath)")
+                            } else {
+                                completion(false, "Native audio conversion failed. Try installing FFmpeg.")
+                            }
+                        }
+                    } else {
+                        completion(false, "afconvert failed with exit code: \(exitCode)")
+                    }
+                }
+            }
+        }
+    }
+    
+    // Command execution helper
+    private static func runCommand(executable: String, arguments: [String], progressCallback: @escaping (String) -> Void, completion: @escaping (Bool, Int32) -> Void) {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: executable)
+        process.arguments = arguments
+        
+        let outputPipe = Pipe()
+        let errorPipe = Pipe()
+        
+        process.standardOutput = outputPipe
+        process.standardError = errorPipe
+        
+        outputPipe.fileHandleForReading.readabilityHandler = { handle in
+            let data = handle.availableData
+            if let line = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines), !line.isEmpty {
+                // Return status updates asynchronously
+                DispatchQueue.main.async {
+                    progressCallback(line)
+                }
+            }
+        }
+        
+        errorPipe.fileHandleForReading.readabilityHandler = { handle in
+            let data = handle.availableData
+            if let line = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines), !line.isEmpty {
+                DispatchQueue.main.async {
+                    progressCallback(line)
+                }
+            }
+        }
+        
+        process.terminationHandler = { proc in
+            outputPipe.fileHandleForReading.readabilityHandler = nil
+            errorPipe.fileHandleForReading.readabilityHandler = nil
+            
+            DispatchQueue.main.async {
+                completion(proc.terminationStatus == 0, proc.terminationStatus)
+            }
+        }
+        
+        do {
+            try process.run()
+        } catch {
+            completion(false, -1)
+        }
+    }
+}
