@@ -245,3 +245,22 @@ class FlexConvertApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
     // Actions - Download YouTube / Instagram Links
     private func handleDownloadMedia(url: String, type: String) {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self = self else { return }
+            
+            Downloader.download(url: url, type: type, progressCallback: { statusLine in
+                let escaped = statusLine.replacingOccurrences(of: "'", with: "\\'").replacingOccurrences(of: "\n", with: " ")
+                let js = "onDownloadProgress('\(escaped)');"
+                self.webView.evaluateJavaScript(js, completionHandler: nil)
+            }) { success, message in
+                let js = "onDownloadComplete('\(message.replacingOccurrences(of: "'", with: "\\'"))', \(success));"
+                self.webView.evaluateJavaScript(js, completionHandler: nil)
+            }
+        }
+    }
+}
+
+// Entry Point
+let app = NSApplication.shared
+let delegate = FlexConvertApp()
+app.delegate = delegate
+app.run()
