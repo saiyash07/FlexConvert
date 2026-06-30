@@ -150,3 +150,22 @@ class FlexConvertApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
             for url in openPanel.urls {
                 let name = url.lastPathComponent
                 let path = url.path
+                
+                // Get size formatting
+                var sizeStr = "Unknown"
+                if let attribs = try? FileManager.default.attributesOfItem(atPath: path),
+                   let size = attribs[.size] as? UInt64 {
+                    sizeStr = String(format: "%.2f MB", Double(size) / (1024.0 * 1024.0))
+                }
+                
+                selectedFiles.append([
+                    "name": name,
+                    "path": path,
+                    "size": sizeStr
+                ])
+            }
+            
+            // Serialize and send files back to JS
+            if let data = try? JSONSerialization.data(withJSONObject: selectedFiles, options: []),
+               let jsonString = String(data: data, encoding: .utf8) {
+                let js = "onFilesSelected('\(type)', \(jsonString));"
