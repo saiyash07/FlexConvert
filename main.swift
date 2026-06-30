@@ -17,3 +17,22 @@ class FlexConvertApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.isMovableByWindowBackground = true
+        
+        // Setup WKWebView Configuration
+        let config = WKWebViewConfiguration()
+        let userContentController = WKUserContentController()
+        
+        // Register Message Handlers
+        userContentController.add(self, name: "selectFiles")
+        userContentController.add(self, name: "convertImages")
+        userContentController.add(self, name: "convertAudio")
+        userContentController.add(self, name: "downloadMedia")
+        userContentController.add(self, name: "openDownloads")
+        
+        config.userContentController = userContentController
+        
+        // DevTools enabled for debugging
+        config.preferences.setValue(true, forKey: "developerExtrasEnabled")
+        
+        // Create WebView
+        webView = WKWebView(frame: .zero, configuration: config)
