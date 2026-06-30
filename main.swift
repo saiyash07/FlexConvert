@@ -270,3 +270,5 @@ app.run()
 // Handle empty list results safely
 
 // Fixed weak memory delegate references
+
+// Window transparency enhancement
