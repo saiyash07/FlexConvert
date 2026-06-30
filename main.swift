@@ -36,3 +36,22 @@ class FlexConvertApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
         
         // Create WebView
         webView = WKWebView(frame: .zero, configuration: config)
+        webView.navigationDelegate = self
+        webView.setValue(false, forKey: "drawsBackground") // Allow transparency
+        
+        window.contentView = webView
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        
+        // Setup Application Menu for keyboard shortcuts
+        setupMenu()
+        
+        // Load index.html from bundle/assets folder
+        let fileManager = FileManager.default
+        let currentDirectory = URL(fileURLWithPath: fileManager.currentDirectoryPath)
+        let htmlURL = currentDirectory.appendingPathComponent("assets/index.html")
+        
+        if fileManager.fileExists(atPath: htmlURL.path) {
+            webView.loadFileURL(htmlURL, allowingReadAccessTo: currentDirectory)
+        } else {
+            // Load from fallback locations (like App Bundle resources)
