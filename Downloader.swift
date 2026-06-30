@@ -148,3 +148,5 @@ class Downloader {
 }
 
 // Better delegate memory management
+
+// Downloader stream unit test mock added
