@@ -226,3 +226,22 @@ class FlexConvertApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
         let fileURL = URL(fileURLWithPath: filePath)
         let baseName = fileURL.deletingPathExtension().lastPathComponent
         let destination = "\(downloadsDir)/\(baseName)_converted.\(format)"
+        
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self = self else { return }
+            
+            Converter.transcodeMedia(sourcePath: filePath, destinationPath: destination, targetFormat: format, progressCallback: { statusLine in
+                // Escape string for JS call
+                let escaped = statusLine.replacingOccurrences(of: "'", with: "\\'").replacingOccurrences(of: "\n", with: " ")
+                let js = "onDownloadProgress('\(escaped)');"
+                self.webView.evaluateJavaScript(js, completionHandler: nil)
+            }) { success, message in
+                let js = "onConversionComplete('\(message.replacingOccurrences(of: "'", with: "\\'"))', \(success));"
+                self.webView.evaluateJavaScript(js, completionHandler: nil)
+            }
+        }
+    }
+    
+    // Actions - Download YouTube / Instagram Links
+    private func handleDownloadMedia(url: String, type: String) {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
