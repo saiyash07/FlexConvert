@@ -112,3 +112,22 @@ class FlexConvertApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
             handleConvertImages(files: files, format: format)
             
         case "convertAudio":
+            guard let filePath = body["filePath"] as? String,
+                  let format = body["format"] as? String else { return }
+            handleConvertAudio(filePath: filePath, format: format)
+            
+        case "downloadMedia":
+            guard let url = body["url"] as? String,
+                  let type = body["type"] as? String else { return }
+            handleDownloadMedia(url: url, type: type)
+            
+        default:
+            break
+        }
+    }
+    
+    // File Picker via NSOpenPanel
+    private func handleSelectFiles(type: String) {
+        let openPanel = NSOpenPanel()
+        openPanel.canChooseDirectories = false
+        openPanel.canChooseFiles = true
