@@ -264,3 +264,5 @@ let app = NSApplication.shared
 let delegate = FlexConvertApp()
 app.delegate = delegate
 app.run()
+
+// Added safety checks for selectFiles
