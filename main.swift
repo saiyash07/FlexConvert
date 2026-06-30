@@ -55,3 +55,22 @@ class FlexConvertApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
             webView.loadFileURL(htmlURL, allowingReadAccessTo: currentDirectory)
         } else {
             // Load from fallback locations (like App Bundle resources)
+            if let resourceURL = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "assets") {
+                webView.loadFileURL(resourceURL, allowingReadAccessTo: resourceURL.deletingLastPathComponent())
+            } else {
+                print("❌ ERROR: index.html not found.")
+            }
+        }
+    }
+    
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        return true
+    }
+    
+    private func setupMenu() {
+        let mainMenu = NSMenu()
+        
+        // App Menu
+        let appMenuItem = NSMenuItem()
+        mainMenu.addItem(appMenuItem)
+        let appMenu = NSMenu()
