@@ -72,3 +72,77 @@ class Downloader {
                     progressCallback(cleanedLine)
                 }
             }
+        }
+        
+        errorPipe.fileHandleForReading.readabilityHandler = { handle in
+            let data = handle.availableData
+            if let line = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines), !line.isEmpty {
+                DispatchQueue.main.async {
+                    progressCallback("Error log: \(line)")
+                }
+            }
+        }
+        
+        process.terminationHandler = { proc in
+            outputPipe.fileHandleForReading.readabilityHandler = nil
+            errorPipe.fileHandleForReading.readabilityHandler = nil
+            
+            DispatchQueue.main.async {
+                if proc.terminationStatus == 0 {
+                    completion(true, "Download completed successfully! File saved to your Downloads folder.")
+                } else {
+                    completion(false, "Download failed with exit code: \(proc.terminationStatus)")
+                }
+            }
+        }
+        
+        do {
+            try process.run()
+        } catch {
+            completion(false, "Failed to run yt-dlp: \(error.localizedDescription)")
+        }
+    }
+    
+    // Parse raw stdout of yt-dlp and extract clean progress details
+    private static func parseYtDlpOutput(_ output: String) -> String {
+        // [download]  12.3% of 45.67MiB at  2.34MiB/s ETA 00:15
+        if output.contains("[download]") && output.contains("%") {
+            let components = output.components(separatedBy: CharacterSet.whitespaces).filter { !$0.isEmpty }
+            
+            var percent = ""
+            var speed = ""
+            var eta = ""
+            
+            for (idx, comp) in components.enumerated() {
+                if comp.contains("%") {
+                    percent = comp
+                }
+                if comp == "at" && idx + 1 < components.count {
+                    speed = components[idx + 1]
+                }
+                if comp == "ETA" && idx + 1 < components.count {
+                    eta = components[idx + 1]
+                }
+            }
+            
+            if !percent.isEmpty {
+                var message = "Downloading: \(percent)"
+                if !speed.isEmpty {
+                    message += " | Speed: \(speed)"
+                }
+                if !eta.isEmpty {
+                    message += " | ETA: \(eta)"
+                }
+                return message
+            }
+        } else if output.contains("[Destination]") {
+            if let lastComp = output.components(separatedBy: "/").last {
+                return "Destination: \(lastComp)"
+            }
+        } else if output.contains("[ExtractAudio]") {
+            return "Extracting audio tracks..."
+        }
+        
+        return output
+    }
+}
