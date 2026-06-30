@@ -93,5 +93,3 @@ cp -R assets "$RESOURCES_DIR/"
 
 echo "🚀 Application built successfully at: ${APP_DIR}"
 echo "Run the application using: open ${APP_DIR}"
-
-# Executable permissions verification

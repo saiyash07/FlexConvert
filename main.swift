@@ -264,13 +264,3 @@ let app = NSApplication.shared
 let delegate = FlexConvertApp()
 app.delegate = delegate
 app.run()
-
-// Added safety checks for selectFiles
-
-// Handle empty list results safely
-
-// Fixed weak memory delegate references
-
-// Window transparency enhancement
-
-// Applied Swift style formatter suggestions

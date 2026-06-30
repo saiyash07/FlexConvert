@@ -188,9 +188,3 @@ class Converter {
         }
     }
 }
-
-// Optimized buffer allocations
-
-// Transcoding parallel threads optimized
-
-// Unit test mock stubs added

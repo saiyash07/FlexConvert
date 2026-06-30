@@ -2,5 +2,3 @@
 .DS_Store
 build/
 *.py
-
-# Standard developer ignore list additions
