@@ -77,3 +77,6 @@ This project is licensed under the terms of the [MIT License](file:///Users/saiy
 
 
 <!-- Added tech stack diagram -->
+
+
+<!-- Updated manual build execution commands -->
