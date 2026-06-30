@@ -207,3 +207,22 @@ class FlexConvertApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
                         successCount += 1
                         lastMessage = result.message
                     } else {
+                        lastMessage = result.message
+                    }
+                }
+                
+                let summaryMessage = successCount == count ? "Successfully transcoded \(successCount) images." : "Conversion complete with errors. \(lastMessage)"
+                DispatchQueue.main.async {
+                    let js = "onConversionComplete('\(summaryMessage)', \(successCount > 0));"
+                    self.webView.evaluateJavaScript(js, completionHandler: nil)
+                }
+            }
+        }
+    }
+    
+    // Actions - Transcode Audio/Video
+    private func handleConvertAudio(filePath: String, format: String) {
+        let downloadsDir = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first?.path ?? "/Users/saiyashpoojari/Downloads"
+        let fileURL = URL(fileURLWithPath: filePath)
+        let baseName = fileURL.deletingPathExtension().lastPathComponent
+        let destination = "\(downloadsDir)/\(baseName)_converted.\(format)"
