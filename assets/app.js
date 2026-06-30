@@ -293,3 +293,65 @@ function onConversionComplete(message, success = true) {
 function onDownloadProgress(message) {
   logToConsole(message, 'progress');
 }
+
+function onDownloadComplete(message, success = true) {
+  if (success) {
+    logToConsole(message, 'success');
+  } else {
+    logToConsole(message, 'error');
+  }
+  updateStatus('Idle', false);
+}
+
+// Setup Drag & Drop Handlers
+function setupDragAndDrop() {
+  ['image-drop-zone', 'audio-drop-zone'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    
+    // Prevent default behaviors
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+      el.addEventListener(eventName, e => {
+        e.preventDefault();
+        e.stopPropagation();
+      }, false);
+    });
+    
+    // Visual indicators
+    ['dragenter', 'dragover'].forEach(eventName => {
+      el.addEventListener(eventName, () => {
+        el.classList.add('dragover');
+      }, false);
+    });
+    
+    ['dragleave', 'drop'].forEach(eventName => {
+      el.addEventListener(eventName, () => {
+        el.classList.remove('dragover');
+      }, false);
+    });
+    
+    // Drop listener
+    el.addEventListener('drop', e => {
+      const type = id.startsWith('image') ? 'image' : 'audio';
+      const dt = e.dataTransfer;
+      
+      if (dt && dt.files && dt.files.length > 0) {
+        // Collect basic info. (Note: absolute path is only accessible in sandboxed/native WKWebView environments)
+        const droppedFiles = Array.from(dt.files).map(file => {
+          // Native macOS webview can attach path, otherwise use name/mock path
+          return {
+            name: file.name,
+            path: file.path || `/Users/mock/Downloads/${file.name}`,
+            size: `${(file.size / (1024 * 1024)).toFixed(2)} MB`
+          };
+        });
+        
+        onFilesSelected(type, droppedFiles);
+      }
+    });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  setupDragAndDrop();
+});
