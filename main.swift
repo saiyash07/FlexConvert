@@ -93,3 +93,22 @@ class FlexConvertApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
         NSApp.mainMenu = mainMenu
     }
     
+    // WKScriptMessageHandler protocol handler
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let body = message.body as? [String: Any] else { return }
+        
+        switch message.name {
+        case "selectFiles":
+            let type = body["type"] as? String ?? "image"
+            handleSelectFiles(type: type)
+            
+        case "openDownloads":
+            let downloadsDir = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first?.path ?? "/Users/saiyashpoojari/Downloads"
+            NSWorkspace.shared.open(URL(fileURLWithPath: downloadsDir))
+            
+        case "convertImages":
+            guard let files = body["files"] as? [String],
+                  let format = body["format"] as? String else { return }
+            handleConvertImages(files: files, format: format)
+            
+        case "convertAudio":
